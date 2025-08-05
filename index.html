@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>게임 선택 사이트</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f0f8ff;
+      padding: 30px;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    .game-buttons {
+      margin-bottom: 30px;
+    }
+    button {
+      padding: 15px 30px;
+      font-size: 18px;
+      margin: 0 15px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+      background-color: #4a90e2;
+      color: white;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background-color: #357abd;
+    }
+    iframe {
+      width: 800px;
+      height: 600px;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>플레이할 게임을 선택하세요</h1>
+  <div class="game-buttons">
+    <button onclick="loadGame('game1.html')">SKMS 실천 시뮬레이션</button>
+    <button onclick="loadGame('game2.html')">SK 하이닉스 입사하기</button>
+  </div>
+  
+  <iframe id="gameFrame" src="" title="게임 플레이 화면"></iframe>
+  
+  <script>
+    function loadGame(filename) {
+      const iframe = document.getElementById('gameFrame');
+      iframe.src = filename;
+    }
+  </script>
+</body>
+</html>

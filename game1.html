@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>SKMS 실천 시뮬레이션</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fff5e6;
+      color: #333;
+      text-align: center;
+      padding: 40px;
+    }
+    h1 {
+      color: #e63946;
+      font-size: 2.5em;
+    }
+    .question-container {
+      margin: 30px auto;
+      max-width: 600px;
+    }
+    .question {
+      font-size: 1.3em;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+    .option {
+      display: block;
+      margin: 10px auto;
+      padding: 15px 25px;
+      background-color: #f4a261;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1em;
+      width: 80%;
+      max-width: 400px;
+      transition: background 0.3s;
+    }
+    .option:hover {
+      background-color: #e76f51;
+    }
+    #start-btn, #restart-btn {
+      font-size: 1.3em;
+      padding: 15px 35px;
+      background-color: #e63946;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 40px;
+    }
+    .hidden {
+      display: none;
+    }
+    #result {
+      font-size: 1.5em;
+      margin-top: 40px;
+      font-weight: bold;
+      color: #e63946;
+    }
+  </style>
+</head>
+<body>
+  <img src="sk.png" alt="SK 로고" style="width: 200px; margin-bottom: 20px;" />
+  <h1>SKMS 실천 시뮬레이션</h1>
+  <button id="start-btn">게임 시작</button>
+  <div id="game" class="hidden">
+    <div class="question-container">
+      <div id="question" class="question"></div>
+      <div id="options"></div>
+    </div>
+  </div>
+  <div id="result" class="hidden"></div>
+  <button id="restart-btn" class="hidden">다시 하기</button>
+
+  <script>
+    const rawQuestions = [
+      {
+        text: "회의 중 팀원이 실수를 지적받자 당황하고 있습니다. 당신은?",
+        options: [
+          { text: "괜찮다고 격려하며 다음에 잘하자고 한다", score: 20 },
+          { text: "말없이 넘어간다", score: 0 },
+          { text: "지적을 반복하며 주의를 준다", score: 0 }
+        ]
+      },
+      {
+        text: "업무 중 새로운 아이디어가 떠올랐습니다. 당신은?",
+        options: [
+          { text: "바로 상사와 팀원에게 공유한다", score: 20 },
+          { text: "조용히 메모해두고 넘어간다", score: 0 },
+          { text: "내 아이디어를 뺏길까 봐 숨긴다", score: 0 }
+        ]
+      },
+      {
+        text: "동료가 어려운 업무를 맡고 있습니다. 당신은?",
+        options: [
+          { text: "도움이 필요한지 물어보고 함께 해결한다", score: 20 },
+          { text: "바빠 보여 피한다", score: 0 },
+          { text: "관심 없는 척 한다", score: 0 }
+        ]
+      },
+      {
+        text: "프로젝트 마감일이 앞당겨졌습니다. 당신은?",
+        options: [
+          { text: "팀원들과 협력 방안을 논의한다", score: 20 },
+          { text: "혼자서 빨리 끝내려 한다", score: 0 },
+          { text: "불만을 얘기하며 시간을 끈다", score: 0 }
+        ]
+      },
+      {
+        text: "사내 개선 제안 제도가 시작됐습니다. 당신은?",
+        options: [
+          { text: "자발적으로 아이디어를 제출한다", score: 20 },
+          { text: "어차피 안 뽑힐 거라며 무시한다", score: 0 },
+          { text: "다른 사람 아이디어를 참고해 낸다", score: 0 }
+        ]
+      }
+    ];
+
+    let questions = [];
+    let currentQuestion = 0;
+    let totalScore = 0;
+
+    const startBtn = document.getElementById("start-btn");
+    const gameDiv = document.getElementById("game");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const resultEl = document.getElementById("result");
+    const restartBtn = document.getElementById("restart-btn");
+
+    startBtn.addEventListener("click", () => {
+      initializeGame();
+    });
+
+    restartBtn.addEventListener("click", () => {
+      initializeGame(); // 바로 실행되도록 start-btn은 건드리지 않음
+    });
+
+    function initializeGame() {
+      currentQuestion = 0;
+      totalScore = 0;
+      questions = shuffleQuestionsAndOptions([...rawQuestions]); // 깊은 복사 후 옵션도 셔플
+      startBtn.classList.add("hidden");
+      resultEl.classList.add("hidden");
+      restartBtn.classList.add("hidden");
+      gameDiv.classList.remove("hidden");
+      showQuestion();
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function shuffleQuestionsAndOptions(qs) {
+      return qs.map(q => ({
+        text: q.text,
+        options: shuffle([...q.options])
+      }));
+    }
+
+    function showQuestion() {
+      const q = questions[currentQuestion];
+      questionEl.textContent = q.text;
+      optionsEl.innerHTML = "";
+      q.options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.textContent = option.text;
+        btn.classList.add("option");
+        btn.addEventListener("click", () => {
+          totalScore += option.score;
+          currentQuestion++;
+          if (currentQuestion < questions.length) {
+            showQuestion();
+          } else {
+            endGame();
+          }
+        });
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function endGame() {
+      gameDiv.classList.add("hidden");
+      resultEl.classList.remove("hidden");
+      if (totalScore === 100) {
+        resultEl.innerHTML = `🎉 축하합니다! 당신은 SUPEX 인재입니다!<br>SUPEX 지수: ${totalScore}점`;
+      } else {
+        resultEl.innerHTML = `SUPEX 지수: ${totalScore}점<br>다시 도전해보세요!`;
+        restartBtn.classList.remove("hidden");
+      }
+    }
+  </script>
+</body>
+</html>
